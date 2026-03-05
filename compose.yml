@@ -1,0 +1,33 @@
+services:
+  app:
+    image: ${DOCKER_REGISTRY:-}dashs-simon:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dashs-simon
+    ports:
+      - "3000:3000"
+    restart: "always"
+    # volumes:
+    #   - .:/app
+    # environment:
+    # DATABASE_URL: ...
+    env_file:
+      - .env
+    #network_mode: host
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: "1GB"
+    develop:
+      watch:
+        - path: .
+          target: /app
+          action: sync
+          ignore:
+            - .venv/
+
+        # Rebuild the image on changes to the `pyproject.toml`
+        - path: ./pyproject.toml
+          action: rebuild
